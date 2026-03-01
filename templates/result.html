@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Analysis Result{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <h2 class="text-2xl font-bold text-gray-800 mb-6">📋 Analysis Result</h2>
+
+    <!-- Sentiment hero -->
+    <div class="bg-white rounded-xl shadow text-center py-10 mb-6">
+        {% if result.label == "POSITIVE" %}
+        <div class="text-6xl mb-3">😊</div>
+        <span class="inline-block px-5 py-2 rounded-full bg-green-100 text-green-700 text-xl font-bold">POSITIVE</span>
+        {% elif result.label == "NEGATIVE" %}
+        <div class="text-6xl mb-3">😞</div>
+        <span class="inline-block px-5 py-2 rounded-full bg-red-100 text-red-700 text-xl font-bold">NEGATIVE</span>
+        {% else %}
+        <div class="text-6xl mb-3">😐</div>
+        <span class="inline-block px-5 py-2 rounded-full bg-yellow-100 text-yellow-700 text-xl font-bold">NEUTRAL</span>
+        {% endif %}
+        <p class="text-gray-500 mt-3">Confidence: <strong>{{ "%.1f"|format(result.score * 100) }}%</strong></p>
+    </div>
+
+    <!-- Analysed text -->
+    <div class="bg-white rounded-xl shadow mb-6">
+        <div class="px-5 py-3 border-b border-gray-100 font-semibold text-gray-700">Analysed Text</div>
+        <div class="px-5 py-4 text-gray-600">{{ text }}</div>
+    </div>
+
+    <!-- Score breakdown -->
+    <div class="bg-white rounded-xl shadow mb-6">
+        <div class="px-5 py-3 border-b border-gray-100 font-semibold text-gray-700">Score Breakdown</div>
+        <div class="px-5 py-4 space-y-4">
+            <!-- Positive -->
+            <div>
+                <div class="flex justify-between text-sm mb-1">
+                    <span>😊 Positive</span>
+                    <span>{{ "%.1f"|format(result.scores.positive * 100) }}%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div class="bg-green-500 h-2.5 rounded-full" style="width: {{ result.scores.positive * 100 }}%"></div>
+                </div>
+            </div>
+            <!-- Negative -->
+            <div>
+                <div class="flex justify-between text-sm mb-1">
+                    <span>😞 Negative</span>
+                    <span>{{ "%.1f"|format(result.scores.negative * 100) }}%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div class="bg-red-500 h-2.5 rounded-full" style="width: {{ result.scores.negative * 100 }}%"></div>
+                </div>
+            </div>
+            <!-- Neutral -->
+            <div>
+                <div class="flex justify-between text-sm mb-1">
+                    <span>😐 Neutral</span>
+                    <span>{{ "%.1f"|format(result.scores.neutral * 100) }}%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div class="bg-yellow-400 h-2.5 rounded-full" style="width: {{ result.scores.neutral * 100 }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex gap-3">
+        <a href="{{ url_for('index') }}"
+           class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-lg transition">
+            ← Analyse Another
+        </a>
+        <a href="{{ url_for('dashboard') }}"
+           class="border border-gray-300 hover:bg-gray-100 text-gray-700 font-semibold px-5 py-2.5 rounded-lg transition">
+            📊 Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

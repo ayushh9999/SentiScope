@@ -1,0 +1,27 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Environment variables
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# Model cache
+model_cache/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Generated charts
+static/charts/*.png
+!static/charts/.gitkeep

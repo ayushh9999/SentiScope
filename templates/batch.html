@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Batch Analysis{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <h2 class="text-2xl font-bold text-gray-800 mb-2">📋 Batch Sentiment Analysis</h2>
+    <p class="text-gray-500 mb-6">Paste multiple reviews or tweets — <strong>one per line</strong> — and analyse them all at once.</p>
+
+    <div class="bg-white rounded-xl shadow p-6 mb-8">
+        <form method="POST" action="{{ url_for('batch') }}">
+            <label for="texts" class="block text-sm font-semibold text-gray-700 mb-1">Texts (one per line)</label>
+            <textarea id="texts" name="texts" rows="8"
+                      class="w-full border border-gray-300 rounded-lg px-4 py-3 text-gray-700 focus:ring-2 focus:ring-blue-400 focus:outline-none resize-y"
+                      placeholder="I love this product!&#10;Terrible customer service.&#10;It was okay, nothing special."
+                      required></textarea>
+
+            <label for="source" class="block text-sm font-semibold text-gray-700 mt-4 mb-1">Source</label>
+            <select id="source" name="source"
+                    class="w-full border border-gray-300 rounded-lg px-4 py-2 text-gray-700 focus:ring-2 focus:ring-blue-400 focus:outline-none">
+                <option value="batch">Batch Upload</option>
+                <option value="twitter">Twitter / X</option>
+                <option value="amazon">Amazon Reviews</option>
+                <option value="yelp">Yelp Reviews</option>
+                <option value="other">Other</option>
+            </select>
+
+            <button type="submit"
+                    class="mt-5 w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition cursor-pointer">
+                ⚡ Analyse All
+            </button>
+        </form>
+    </div>
+
+    {% if results %}
+    <h3 class="text-xl font-semibold text-gray-700 mb-4">Results ({{ results|length }} items)</h3>
+
+    {% set pos = results | selectattr("result.label", "equalto", "POSITIVE") | list | length %}
+    {% set neg = results | selectattr("result.label", "equalto", "NEGATIVE") | list | length %}
+    {% set neu = results | selectattr("result.label", "equalto", "NEUTRAL") | list | length %}
+    <div class="grid grid-cols-3 gap-4 mb-6">
+        <div class="bg-white rounded-xl shadow text-center py-4 border-l-4 border-green-500">
+            <div class="text-2xl font-bold text-green-600">{{ pos }}</div>
+            <div class="text-xs text-gray-400 mt-1">Positive</div>
+        </div>
+        <div class="bg-white rounded-xl shadow text-center py-4 border-l-4 border-red-500">
+            <div class="text-2xl font-bold text-red-600">{{ neg }}</div>
+            <div class="text-xs text-gray-400 mt-1">Negative</div>
+        </div>
+        <div class="bg-white rounded-xl shadow text-center py-4 border-l-4 border-yellow-400">
+            <div class="text-2xl font-bold text-yellow-600">{{ neu }}</div>
+            <div class="text-xs text-gray-400 mt-1">Neutral</div>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto bg-white rounded-xl shadow">
+        <table class="w-full text-sm text-left">
+            <thead class="bg-gray-100 text-gray-600 uppercase text-xs">
+                <tr>
+                    <th class="px-4 py-3 w-12">#</th>
+                    <th class="px-4 py-3">Text</th>
+                    <th class="px-4 py-3">Sentiment</th>
+                    <th class="px-4 py-3">Confidence</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for item in results %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 text-gray-400">{{ loop.index }}</td>
+                    <td class="px-4 py-3 truncate max-w-md">{{ item.text }}</td>
+                    <td class="px-4 py-3">
+                        {% if item.result.label == "POSITIVE" %}
+                        <span class="px-2 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold">{{ item.result.label }}</span>
+                        {% elif item.result.label == "NEGATIVE" %}
+                        <span class="px-2 py-1 rounded-full bg-red-100 text-red-700 text-xs font-semibold">{{ item.result.label }}</span>
+                        {% else %}
+                        <span class="px-2 py-1 rounded-full bg-yellow-100 text-yellow-700 text-xs font-semibold">{{ item.result.label }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3">{{ "%.1f"|format(item.result.score * 100) }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

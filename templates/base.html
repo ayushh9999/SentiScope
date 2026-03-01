@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}SentiScope{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col font-sans">
+
+<!-- Navbar -->
+<nav class="bg-blue-600 shadow">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+        <a href="{{ url_for('index') }}" class="text-white text-xl font-bold flex items-center gap-2">
+            😊 SentiScope
+        </a>
+        <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')"
+                class="md:hidden text-white text-2xl cursor-pointer">☰</button>
+        <div class="hidden md:flex gap-6">
+            <a href="{{ url_for('index') }}" class="text-blue-100 hover:text-white transition">🏠 Home</a>
+            <a href="{{ url_for('batch') }}" class="text-blue-100 hover:text-white transition">📋 Batch</a>
+            <a href="{{ url_for('dashboard') }}" class="text-blue-100 hover:text-white transition">📊 Dashboard</a>
+            <a href="{{ url_for('history') }}" class="text-blue-100 hover:text-white transition">🕘 History</a>
+        </div>
+    </div>
+    <div class="hidden flex-col gap-2 px-4 pb-3 md:hidden" id="mobile-menu">
+        <a href="{{ url_for('index') }}" class="text-blue-100 hover:text-white">🏠 Home</a>
+        <a href="{{ url_for('batch') }}" class="text-blue-100 hover:text-white">📋 Batch</a>
+        <a href="{{ url_for('dashboard') }}" class="text-blue-100 hover:text-white">📊 Dashboard</a>
+        <a href="{{ url_for('history') }}" class="text-blue-100 hover:text-white">🕘 History</a>
+    </div>
+</nav>
+
+<main class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for cat, msg in messages %}
+    <div class="mb-4 px-4 py-3 rounded-lg text-sm
+        {% if cat == 'warning' %}bg-yellow-100 text-yellow-800 border border-yellow-300
+        {% elif cat == 'info' %}bg-blue-100 text-blue-800 border border-blue-300
+        {% else %}bg-green-100 text-green-800 border border-green-300{% endif %}">
+        {{ msg }}
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="text-center text-gray-400 text-sm py-6 border-t border-gray-200 mt-8">
+    &copy; 2026 SentiScope &middot; Built with Flask, Transformers &amp; MongoDB
+</footer>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="text-2xl font-bold text-gray-800 mb-6">📊 Sentiment Dashboard</h2>
+
+{% if stats.total == 0 %}
+<div class="bg-blue-100 text-blue-800 border border-blue-300 px-4 py-3 rounded-lg text-sm">
+    No analyses yet. <a href="{{ url_for('index') }}" class="underline font-semibold">Analyse some text</a> to populate the dashboard.
+</div>
+{% else %}
+
+<!-- KPI Cards -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white rounded-xl shadow text-center py-5">
+        <div class="text-3xl font-bold text-blue-600">{{ stats.total }}</div>
+        <div class="text-xs text-gray-400 mt-1">Total Analyses</div>
+    </div>
+    <div class="bg-white rounded-xl shadow text-center py-5 border-t-4 border-green-500">
+        <div class="text-3xl font-bold text-green-600">{{ stats.positive }}</div>
+        <div class="text-xs text-gray-400 mt-1">Positive</div>
+    </div>
+    <div class="bg-white rounded-xl shadow text-center py-5 border-t-4 border-red-500">
+        <div class="text-3xl font-bold text-red-600">{{ stats.negative }}</div>
+        <div class="text-xs text-gray-400 mt-1">Negative</div>
+    </div>
+    <div class="bg-white rounded-xl shadow text-center py-5 border-t-4 border-yellow-400">
+        <div class="text-3xl font-bold text-yellow-600">{{ stats.neutral }}</div>
+        <div class="text-xs text-gray-400 mt-1">Neutral</div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="grid md:grid-cols-2 gap-6">
+    {% if charts.get("pie") %}
+    <div class="bg-white rounded-xl shadow">
+        <div class="px-5 py-3 border-b border-gray-100 font-semibold text-gray-700">Sentiment Distribution</div>
+        <div class="p-4 text-center">
+            <img src="{{ url_for('static', filename=charts.pie) }}" class="max-w-full rounded" alt="Pie Chart" />
+        </div>
+    </div>
+    {% endif %}
+
+    {% if charts.get("bar") %}
+    <div class="bg-white rounded-xl shadow">
+        <div class="px-5 py-3 border-b border-gray-100 font-semibold text-gray-700">Sentiment Counts</div>
+        <div class="p-4 text-center">
+            <img src="{{ url_for('static', filename=charts.bar) }}" class="max-w-full rounded" alt="Bar Chart" />
+        </div>
+    </div>
+    {% endif %}
+
+    {% if charts.get("histogram") %}
+    <div class="bg-white rounded-xl shadow">
+        <div class="px-5 py-3 border-b border-gray-100 font-semibold text-gray-700">Confidence Score Distribution</div>
+        <div class="p-4 text-center">
+            <img src="{{ url_for('static', filename=charts.histogram) }}" class="max-w-full rounded" alt="Histogram" />
+        </div>
+    </div>
+    {% endif %}
+
+    {% if charts.get("wordcloud") %}
+    <div class="bg-white rounded-xl shadow">
+        <div class="px-5 py-3 border-b border-gray-100 font-semibold text-gray-700">Word Cloud</div>
+        <div class="p-4 text-center">
+            <img src="{{ url_for('static', filename=charts.wordcloud) }}" class="max-w-full rounded" alt="Word Cloud" />
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
